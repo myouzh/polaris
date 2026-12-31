@@ -2,17 +2,17 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-zh-dark.svg" />
-  <img src="docs/images/header-zh-light.svg" alt="AI私人助理 · 本地项目与目标看板" height="62" />
+  <img src="docs/images/header-zh-light.svg" alt="Polaris · AI私人助理" height="62" />
 </picture>
 
-**在本机管理项目进度、个人目标和每日任务，让多个 agent 使用同一份工作记录。**
+**Polaris（personal-assistant-skill）** — 在本机管理项目进度、个人目标和每日任务，让多个 agent 使用同一份工作记录。
 
 ![Agent Skill](https://img.shields.io/badge/type-Agent%20Skill-7544b5)
 ![Local dashboard](https://img.shields.io/badge/dashboard-local-146d57)
 ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-255bb5)
 ![SQLite](https://img.shields.io/badge/storage-SQLite-9b4516)
 
-[English](README.en.md) · [下载 ZIP](https://github.com/myouzh/personal-assistant-skill/archive/refs/heads/main.zip)
+[English](README.en.md) · [下载 ZIP](https://github.com/myouzh/polaris/archive/refs/heads/main.zip)
 
 </div>
 
@@ -20,7 +20,7 @@
 
 ## 它做什么
 
-把本地项目进度、个人目标和每日任务放到同一张看板。第一次使用时，Skill 会先说明它采集什么、能帮你做什么，再请你选择一个 Git 仓库或包含多个项目的目录。之后你可以在网页上排任务，也可以让本地 Agent 读取同一份状态、记录成果和调整计划。
+**Polaris**（即 `personal-assistant-skill`）把本地项目进度、个人目标和每日任务放到同一张看板。第一次使用时，Skill 会先说明它采集什么、能帮你做什么，再请你选择一个 Git 仓库或包含多个项目的目录。之后你可以在网页上排任务，也可以让多个本地 Agent 读取同一份状态、记录成果和调整计划。
 
 ## 看板入口
 
@@ -35,9 +35,9 @@
 
 ## 与多 Agent 编排器的区别
 
-**AI私人助理**定位为「个人项目与目标的总账本 + 跨平台交接枢纽（管理层 / 记忆层）」，而以 [Orca (`stablyai/orca`)](https://github.com/stablyai/orca) 为代表的多 Agent 编排器（ADE）定位为「多 Agent 并行写代码的指挥舱（执行层 / 编排层）」。两者关注不同层面，属于**上下游互补**关系：
+**Polaris（AI私人助理 / personal-assistant-skill）**定位为「个人项目与目标的总账本 + 跨平台交接枢纽（管理层 / 记忆层）」，而以 [Orca (`stablyai/orca`)](https://github.com/stablyai/orca) 为代表的多 Agent 编排器（ADE）定位为「多 Agent 并行写代码的指挥舱（执行层 / 编排层）」。两者关注不同层面，属于**上下游互补**关系：
 
-| 维度 | AI私人助理（本仓库） | Orca 等多 Agent 编排器 |
+| 维度 | Polaris（本仓库） | Orca 等多 Agent 编排器 |
 | --- | --- | --- |
 | **核心定位** | **管理层 / 记忆层**：管目标、排期、多项目全局进展、热力图与周/年复盘 | **执行层 / 编排层**：同时调度多个 CLI Agent 并行写代码、Diff 审阅与合并 |
 | **多 Agent 协作** | **异步接力**：只读采集各家本地会话（Codex / Claude Code / Antigravity 等），通过统一 `assistantctl` 与 `当前状态.md` 交接上下文 | **实时并行**：直接托管并启动多个 CLI Agent，以 Coordinator-Worker 模式拆分并发执行 |
@@ -64,10 +64,10 @@
 
 ## 快速开始
 
-1. 从 GitHub 下载并解压源码 ZIP，或用 Git 克隆公开仓库。 [下载 ZIP](https://github.com/myouzh/personal-assistant-skill/archive/refs/heads/main.zip)
+1. 从 GitHub 下载并解压源码 ZIP，或用 Git 克隆公开仓库。 [下载 ZIP](https://github.com/myouzh/polaris/archive/refs/heads/main.zip)
 
    ```sh
-   git clone https://github.com/myouzh/personal-assistant-skill.git
+   git clone https://github.com/myouzh/polaris.git
    ```
 
 2. 按下方的 [Agent 安装表](#支持的-agent) 把整个 `personal-assistant/` 放入对应客户端的技能目录。请一并复制 `assets/app/`，其中包含看板程序。新开会话后调用 Skill，例如在 Codex 中输入：

@@ -1,9 +1,9 @@
 ---
 name: personal-assistant
-description: 初始化、启动和使用「AI私人助理」本地工作台。用户想把本地项目仓库接入AI私人助理，查看今日计划、目标推荐、项目进度、活动和定期复盘，或通过对话记录成果、调整计划、跨 agent 交接时使用。
+description: 初始化、启动和使用 Polaris（AI私人助理 / personal-assistant-skill）本地工作台。用户想把本地项目仓库接入 Polaris，查看今日计划、目标推荐、项目进度、活动和定期复盘，或通过对话记录成果、调整计划、跨 agent 交接时使用。
 ---
 
-# AI私人助理
+# Polaris · AI私人助理
 
 ## 第一次使用
 

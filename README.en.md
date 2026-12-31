@@ -2,17 +2,17 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-en-dark.svg" />
-  <img src="docs/images/header-en-light.svg" alt="Personal Assistant · Local Project and Goal Dashboard" height="62" />
+  <img src="docs/images/header-en-light.svg" alt="Polaris · Personal Assistant" height="62" />
 </picture>
 
-**Manage project progress, personal goals, and daily tasks on your machine, letting multiple agents share one work record.**
+**Polaris (personal-assistant-skill)** — Manage project progress, personal goals, and daily tasks on your machine, letting multiple agents share one work record.
 
 ![Agent Skill](https://img.shields.io/badge/type-Agent%20Skill-7544b5)
 ![Local dashboard](https://img.shields.io/badge/dashboard-local-146d57)
 ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-255bb5)
 ![SQLite](https://img.shields.io/badge/storage-SQLite-9b4516)
 
-[简体中文](README.md) · [Download ZIP](https://github.com/myouzh/personal-assistant-skill/archive/refs/heads/main.zip)
+[简体中文](README.md) · [Download ZIP](https://github.com/myouzh/polaris/archive/refs/heads/main.zip)
 
 </div>
 
@@ -20,7 +20,7 @@
 
 ## What it does
 
-Personal Assistant is a local dashboard for tracking what you want to achieve, what you plan to do today, and what work you have already recorded. On first use, the skill explains the data it reads and asks you to select a local Git repository or a directory containing multiple projects. The dashboard interface currently uses Simplified Chinese.
+**Polaris** (`personal-assistant-skill`) is a local dashboard for tracking what you want to achieve, what you plan to do today, and what work you have already recorded. On first use, the skill explains the data it reads and asks you to select a local Git repository or a directory containing multiple projects. The dashboard interface currently uses Simplified Chinese.
 
 | Dashboard page | What you can do |
 | --- | --- |
@@ -33,9 +33,9 @@ Personal Assistant is a local dashboard for tracking what you want to achieve, w
 
 ## Comparison with multi-agent orchestrators
 
-**Personal Assistant** acts as a **management & memory layer** (a local ledger for personal goals, multi-project progress, and cross-agent handoff), whereas multi-agent coding orchestrators (ADEs) such as [Orca (`stablyai/orca`)](https://github.com/stablyai/orca) act as an **execution & orchestration layer** for running coding agents in parallel. They solve different problems and complement each other:
+**Polaris (personal-assistant-skill)** acts as a **management & memory layer** (a local ledger for personal goals, multi-project progress, and cross-agent handoff), whereas multi-agent coding orchestrators (ADEs) such as [Orca (`stablyai/orca`)](https://github.com/stablyai/orca) act as an **execution & orchestration layer** for running coding agents in parallel. They solve different problems and complement each other:
 
-| Dimension | Personal Assistant (this repo) | Multi-agent orchestrators (e.g. Orca) |
+| Dimension | Polaris (this repo) | Multi-agent orchestrators (e.g. Orca) |
 | --- | --- | --- |
 | **Core role** | **Management & memory layer**: tracks goals, daily tasks, multi-project status, heatmaps, and weekly/annual reviews | **Execution & orchestration layer**: launches and coordinates parallel CLI coding agents, diff reviews, and merges |
 | **Agent collaboration** | **Asynchronous handoff**: reads local session logs across tools (Codex, Claude Code, Antigravity, etc.) and shares one `assistantctl` + `当前状态.md` state | **Real-time parallelism**: hosts live CLI agents in a coordinator-worker loop to split and run tasks concurrently |
@@ -43,7 +43,7 @@ Personal Assistant is a local dashboard for tracking what you want to achieve, w
 | **Granularity** | **Macro & long-horizon**: multi-project overview, milestones, overdue rollovers, and periodic reviews | **Micro & task-scoped**: live implementation of a single feature, split terminals, and CI/check loops |
 | **Footprint** | Lightweight: Python stdlib + SQLite + zero-dependency local web UI | Full desktop/ADE workspace with terminal splits, remote host pairing, and mobile companion alerts |
 
-**Why use Personal Assistant:**
+**Why use Polaris:**
 - **Zero intrusion & minimal dependencies**: Runs on Python's standard library and a local SQLite file without modifying any watched repository.
 - **Beyond code-only tasks**: Tracks long-term personal goals, non-coding projects, automatic task rollovers, and evidence-backed weekly/annual reviews.
 - **Seamless cross-client continuity**: Keeps one shared source of truth across Codex, Claude Code, Antigravity, and other local agents, pairing naturally upstream of execution orchestrators like Orca.
@@ -62,10 +62,10 @@ These screenshots show the running dashboard populated with fictional projects, 
 
 ## Quick start
 
-1. Download and extract the ZIP, or clone the public repository. [Download ZIP](https://github.com/myouzh/personal-assistant-skill/archive/refs/heads/main.zip)
+1. Download and extract the ZIP, or clone the public repository. [Download ZIP](https://github.com/myouzh/polaris/archive/refs/heads/main.zip)
 
    ```sh
-   git clone https://github.com/myouzh/personal-assistant-skill.git
+   git clone https://github.com/myouzh/polaris.git
    ```
 
 2. Copy the entire `personal-assistant/` folder to your client's skills directory, including `assets/app/`. See the [agent installation table](#supported-agents). Start a new session and invoke the skill. For example, in Codex:
