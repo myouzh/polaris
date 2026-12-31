@@ -5,7 +5,7 @@
   <img src="docs/images/header-en-light.svg" alt="Personal Assistant · Local Project and Goal Dashboard" height="60" />
 </picture>
 
-**Manage project progress, personal goals, and daily tasks on your machine, with one shared record for the browser and your AI agents.**
+**Manage project progress, personal goals, and daily tasks on your machine, letting multiple agents share one work record.**
 
 ![Agent Skill](https://img.shields.io/badge/type-Agent%20Skill-7544b5)
 ![Local dashboard](https://img.shields.io/badge/dashboard-local-146d57)

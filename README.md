@@ -5,7 +5,7 @@
   <img src="docs/images/header-zh-light.svg" alt="AI私人助理 · 本地项目与目标看板" height="60" />
 </picture>
 
-**在本机管理项目进度、个人目标和每日任务，让网页与 Agent 使用同一份工作记录。**
+**在本机管理项目进度、个人目标和每日任务，让多个 agent 使用同一份工作记录。**
 
 ![Agent Skill](https://img.shields.io/badge/type-Agent%20Skill-7544b5)
 ![Local dashboard](https://img.shields.io/badge/dashboard-local-146d57)
