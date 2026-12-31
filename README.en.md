@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-en-dark.svg" />
-  <img src="docs/images/header-en-light.svg" alt="Personal Assistant · Local Project and Goal Dashboard" height="50" />
+  <img src="docs/images/header-en-light.svg" alt="Personal Assistant · Local Project and Goal Dashboard" height="62" />
 </picture>
 
 **Manage project progress, personal goals, and daily tasks on your machine, letting multiple agents share one work record.**

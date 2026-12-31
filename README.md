@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-zh-dark.svg" />
-  <img src="docs/images/header-zh-light.svg" alt="AI私人助理 · 本地项目与目标看板" height="50" />
+  <img src="docs/images/header-zh-light.svg" alt="AI私人助理 · 本地项目与目标看板" height="62" />
 </picture>
 
 **在本机管理项目进度、个人目标和每日任务，让多个 agent 使用同一份工作记录。**
