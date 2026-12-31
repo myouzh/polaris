@@ -253,6 +253,52 @@ class ConversationTest(unittest.TestCase):
         self.assertEqual(self.scan(), 2)
         self.assertEqual(conversation(self.home, event)["messages"][-1]["body"], "完整答复")
 
+    def test_stale_desktop_index_falls_back_to_new_rollout_messages(self):
+        old = "2026-12-07T11:00:00Z"
+        new = "2026-12-09T16:10:00Z"
+        with closing(sqlite3.connect(self.cx / "state_5.sqlite")) as index:
+            with index:
+                index.execute("CREATE TABLE threads(id,cwd,title,source)")
+                index.execute("INSERT INTO threads VALUES(?,?,?,?)", (
+                    "id", str(self.root),
+                    "这个文件夹是我所有项目以及将来会增加项目的文件夹，这里你要给我创建一个我的个人助理（让 AI 查看进度）。",
+                    "vscode",
+                ))
+        history = self.cx / "thread_history_1.sqlite"
+        with closing(sqlite3.connect(history)) as db:
+            with db:
+                db.execute("""CREATE TABLE thread_items(thread_id,item_id,created_at_ms,item_json,item_type,
+                    updated_at_ordinal,rollout_ordinal)""")
+        def project_message(mid, when, ordinal, text):
+            with closing(sqlite3.connect(history)) as db:
+                with db:
+                    db.execute("INSERT INTO thread_items VALUES(?,?,?,?,?,?,?)",
+                        ("id", mid, int(timestamp(when).timestamp()*1000),
+                         json.dumps({"type":"userMessage","text":text}), "userMessage", ordinal, ordinal))
+        project_message("desktop-old", old, 1, "已索引")
+        raw = self.cx / "sessions" / "rollout.jsonl"
+        raw.parent.mkdir()
+        raw.write_text("".join(json.dumps(row) + "\n" for row in [
+            {"type":"session_meta","payload":{"id":"id","cwd":str(self.root)}},
+            *[{"type":"response_item","timestamp":when,"payload":{"id":mid,"type":"message",
+                  "role":"user","content":[{"type":"input_text","text":body}]}}
+              for mid,when,body in [("raw-old",old,"已索引"),("raw-new",new,"今日消息")]]
+        ]), encoding="utf-8")
+        self.assertEqual(self.scan(), 2)
+        event = view(self.db, "2026-12-10", 2026)["events"][0]
+        self.assertEqual(event["title"], "创建个人助理")
+        self.assertEqual(conversation(self.home, event["id"])["messages"][0]["body"], "今日消息")
+        (self.cx / "session_index.jsonl").write_text(
+            json.dumps({"id": "id", "thread_name": "设计个人项目与目标助理"}) + "\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.scan(), 2)
+        self.assertEqual(conversation(self.home, event["id"])["title"], "设计个人项目与目标助理")
+        project_message("desktop-new", new, 2, "今日消息")
+        self.assertEqual(self.scan(), 2)
+        self.assertFalse(self.db.execute("SELECT 1 FROM chat_messages WHERE msg LIKE 'rollout:%'").fetchone())
+        self.assertEqual(conversation(self.home, event["id"])["title"], "设计个人项目与目标助理")
+
     def test_antigravity_title_and_client(self):
         antigravity = self.home.parent / ".gemini" / "antigravity"
         transcript = antigravity / "brain" / "ag-title" / ".system_generated" / "logs" / "transcript.jsonl"

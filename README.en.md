@@ -13,7 +13,7 @@
 
 </div>
 
-**Contents** · [What it does](#what-it-does) · [Dashboard preview](#dashboard-preview) · [Quick start](#quick-start) · [Platforms](#supported-platforms) · [Agents](#supported-agents) · [Scan status](#scan-status) · [Data and handoff](#data-and-handoff) · [Repository layout](#repository-layout)
+**Contents** · [What it does](#what-it-does) · [Comparison with orchestrators](#comparison-with-multi-agent-orchestrators) · [Dashboard preview](#dashboard-preview) · [Quick start](#quick-start) · [Platforms](#supported-platforms) · [Agents](#supported-agents) · [Scan status](#scan-status) · [Data and handoff](#data-and-handoff) · [Repository layout](#repository-layout)
 
 ## What it does
 
@@ -27,6 +27,23 @@ Personal Assistant is a local dashboard for tracking what you want to achieve, w
 | **Projects · 项目总览** | See project status, results, blockers, next steps, folder size, last filesystem modification, and last recorded activity. |
 | **Scan status · 扫描状态** | Check import totals, missing records, source selection, lookback, and conversation cleanup. |
 | **Skills · 技能清单** | Find installed skill entry points and compare same-name skill descriptions across local clients. |
+
+## Comparison with multi-agent orchestrators
+
+**Personal Assistant** acts as a **management & memory layer** (a local ledger for personal goals, multi-project progress, and cross-agent handoff), whereas multi-agent coding orchestrators (ADEs) such as [Orca (`stablyai/orca`)](https://github.com/stablyai/orca) act as an **execution & orchestration layer** for running coding agents in parallel. They solve different problems and complement each other:
+
+| Dimension | Personal Assistant (this repo) | Multi-agent orchestrators (e.g. Orca) |
+| --- | --- | --- |
+| **Core role** | **Management & memory layer**: tracks goals, daily tasks, multi-project status, heatmaps, and weekly/annual reviews | **Execution & orchestration layer**: launches and coordinates parallel CLI coding agents, diff reviews, and merges |
+| **Agent collaboration** | **Asynchronous handoff**: reads local session logs across tools (Codex, Claude Code, Antigravity, etc.) and shares one `assistantctl` + `当前状态.md` state | **Real-time parallelism**: hosts live CLI agents in a coordinator-worker loop to split and run tasks concurrently |
+| **Repo footprint** | **Zero-intrusion**: keeps all state inside `个人助理/`, never installs Git hooks or touches project indexes | **Deep Git integration**: creates isolated `git worktree` checkouts per task with inline diff annotations and PR workflows |
+| **Granularity** | **Macro & long-horizon**: multi-project overview, milestones, overdue rollovers, and periodic reviews | **Micro & task-scoped**: live implementation of a single feature, split terminals, and CI/check loops |
+| **Footprint** | Lightweight: Python stdlib + SQLite + zero-dependency local web UI | Full desktop/ADE workspace with terminal splits, remote host pairing, and mobile companion alerts |
+
+**Why use Personal Assistant:**
+- **Zero intrusion & minimal dependencies**: Runs on Python's standard library and a local SQLite file without modifying any watched repository.
+- **Beyond code-only tasks**: Tracks long-term personal goals, non-coding projects, automatic task rollovers, and evidence-backed weekly/annual reviews.
+- **Seamless cross-client continuity**: Keeps one shared source of truth across Codex, Claude Code, Antigravity, and other local agents, pairing naturally upstream of execution orchestrators like Orca.
 
 ## Dashboard preview
 

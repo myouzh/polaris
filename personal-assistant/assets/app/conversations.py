@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
-from chat_summary import refresh
+from chat_summary import brief, refresh, sentences
 from core import ZONE, add_event, connect, rows
 
 KIND = "AI 会话"
@@ -105,6 +105,36 @@ def source_db(path):
     )
 
 
+def update_codex_titles(db, home):
+    titles = {}
+    index = home / "session_index.jsonl"
+    if index.is_file():
+        with index.open(encoding="utf-8", errors="replace") as source:
+            for line in source:
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(row, dict) and isinstance(row.get("id"), str) and isinstance(row.get("thread_name"), str):
+                    title = " ".join(row["thread_name"].split())
+                    if title:
+                        titles[row["id"]] = title
+
+    events = db.execute("SELECT id,key,title FROM events WHERE key GLOB 'chat:Codex:*'").fetchall()
+    for event, key, old in events:
+        sid = key[len("chat:Codex:"):].rsplit(":", 2)[0]
+        title = titles.get(sid, old)
+        if sid not in titles and len(old) > 36:
+            sentence = next(sentences(old), old)
+            request = re.search(r"(?:帮我|给我|请你|需要你|你要)(?:帮我|给我)?\s*(.+)", sentence)
+            if request:
+                sentence = re.split(r"[（(，,；;。]", request[1], maxsplit=1)[0]
+                sentence = re.sub(r"^([\u4e00-\u9fff]{2})一个(?:我的)?", r"\1", sentence)
+            title = brief(sentence, 36).rstrip("。！？?!")
+        if title and title != old:
+            db.execute("UPDATE events SET title=? WHERE id=?", (title, event))
+
+
 def desktop(db, home, locate, indexed, emit, since):
     state, history = home / "state_5.sqlite", home / "thread_history_1.sqlite"
     if not state.is_file() or not history.is_file():
@@ -114,14 +144,15 @@ def desktop(db, home, locate, indexed, emit, since):
             pid = locate(cwd)
             if pid is False or "subagent" in str(source).lower():
                 continue
-            last = messages.execute(
-                """SELECT max(updated_at_ordinal) FROM thread_items WHERE thread_id=?
+            last, latest_ms = messages.execute(
+                """SELECT max(updated_at_ordinal),max(created_at_ms) FROM thread_items WHERE thread_id=?
                                      AND item_type IN ('userMessage','agentMessage','plan')""",
                 (sid,),
-            ).fetchone()[0]
-            if last is None:
+            ).fetchone()
+            if last is None or latest_ms is None:
                 continue
-            indexed.add(sid)
+            latest = timestamp(latest_ms)
+            indexed[sid] = (latest, title or "")
             key = f"desktop:{sid}:{pid}"
             row = db.execute("SELECT value FROM config WHERE key=?", (key,)).fetchone()
             cursor = int(row[0]) if row and int(row[0]) <= last else -1
@@ -158,6 +189,14 @@ def desktop(db, home, locate, indexed, emit, since):
                     "DELETE FROM events WHERE substr(key,1,?)=? AND day>=? AND NOT EXISTS(SELECT 1 FROM chat_messages WHERE event=events.id)",
                     (len(prefix), prefix, since),
                 )
+            # The projected desktop copy supersedes rollout messages up to its watermark.
+            prefix = f"chat:Codex:{sid}:{pid}:"
+            superseded = """SELECT m.event FROM chat_messages m JOIN events e ON e.id=m.event
+                             WHERE substr(e.key,1,?)=? AND m.msg GLOB 'rollout:*' AND m.stamp<=?"""
+            args = (len(prefix), prefix, latest.isoformat(timespec="milliseconds"))
+            db.execute("DELETE FROM chat_digest WHERE event IN (" + superseded + ")", args)
+            db.execute("DELETE FROM chat_messages WHERE msg GLOB 'rollout:*' AND stamp<=? AND event IN (" +
+                       superseded + ")", (args[-1], *args))
             db.execute("INSERT OR REPLACE INTO config VALUES(?,?)", (key, str(last)))
 
 
@@ -218,13 +257,7 @@ def transcript(db, path, client, locate, indexed, scope, emit, workspace="", ses
             if client == "Codex":
                 if r.get("type") == "session_meta":
                     cwd, sid = x.get("cwd", ""), x.get("id", "")
-                    if (
-                        sid in indexed
-                        or db.execute(
-                            "SELECT 1 FROM config WHERE key=?", (f"desktop:{sid}:{locate(cwd)}",)
-                        ).fetchone()
-                        or "subagent" in str(x.get("source", "")).lower()
-                    ):
+                    if "subagent" in str(x.get("source", "")).lower():
                         return
                     if locate(cwd) is False:
                         return
@@ -276,6 +309,12 @@ def transcript(db, path, client, locate, indexed, scope, emit, workspace="", ses
                 title = " ".join(body.split())[:110]
             stamp = timestamp(r.get("timestamp", r.get("created_at")))
             mid = mid or hashlib.sha256(f"{role}:{r.get('timestamp')}:{body}".encode()).hexdigest()
+            if client == "Codex" and sid in indexed:
+                latest, desktop_title = indexed[sid]
+                if stamp is None or stamp <= latest:
+                    continue
+                mid = "rollout:" + mid
+                title = desktop_title or title
             emit(db, client, sid, pid, mid, stamp, role, body, title)
     if not relevant:
         return
@@ -367,7 +406,7 @@ def collect(db, root, diagnostics=None, since=""):
             cache[cwd] = project_for(cwd, root, projects, codex / "worktrees", root_project)
         return cache[cwd]
 
-    indexed = set()
+    indexed = {}
     if "Codex" in diagnostics and all((codex / f).is_file() for f in ("state_5.sqlite", "thread_history_1.sqlite")):
         diagnostics["Codex"]["inputs"] += 1
         try:
@@ -406,6 +445,11 @@ def collect(db, root, diagnostics=None, since=""):
                     transcript(db, path, "Antigravity", locate, indexed, scope + cwd, emit, cwd, sid, session_title)
             except (OSError, ValueError, sqlite3.Error) as err:
                 info["errors"].append(f"Antigravity {name}：{err}")
+    if "Codex" in diagnostics:
+        try:
+            update_codex_titles(db, codex)
+        except OSError as err:
+            diagnostics["Codex"]["errors"].append("Codex 标题索引：" + str(err))
     errors = [err for info in diagnostics.values() for err in info["errors"]]
     refresh(db)
     return errors
