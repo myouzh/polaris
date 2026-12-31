@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/logo.png" alt="AI私人助理 Logo" width="112" height="112" />
+
 # AI私人助理 · 本地项目与目标看板
 
 **在本机管理项目进度、个人目标和每日任务，让网页与 Agent 使用同一份工作记录。**
