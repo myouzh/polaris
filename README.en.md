@@ -1,6 +1,8 @@
 <div align="center">
 
-<h1><sub><img src="docs/images/logo.png" alt="Personal Assistant Logo" width="34" height="34" /></sub>&nbsp;&nbsp;Personal Assistant · Local Project and Goal Dashboard</h1>
+<img src="docs/images/logo.png" alt="Personal Assistant Logo" width="96" height="96" />
+
+# Personal Assistant · Local Project and Goal Dashboard
 
 **Manage project progress, personal goals, and daily tasks on your machine, with one shared record for the browser and your AI agents.**
 
