@@ -11,6 +11,7 @@
 ![Local dashboard](https://img.shields.io/badge/dashboard-local-146d57)
 ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-255bb5)
 ![SQLite](https://img.shields.io/badge/storage-SQLite-9b4516)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [English](README.en.md) · [下载 ZIP](https://github.com/myouzh/polaris/archive/refs/heads/main.zip)
 
